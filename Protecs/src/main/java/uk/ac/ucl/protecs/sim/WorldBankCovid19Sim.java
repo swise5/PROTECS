@@ -107,7 +107,7 @@ public class WorldBankCovid19Sim extends SimState {
 	public static int param_schedule_movement = 1;
 	public static int param_schedule_updating_locations = 5;
 	public static int param_schedule_demography = 10;
-	public static int param_schedule_infecting = 10;
+	public static int param_schedule_infecting = 11;
 	public static int param_schedule_calculate_statistics = 100;
 	public static int param_schedule_reporting = param_schedule_calculate_statistics + 1;
 	public static int param_schedule_COVID_SpuriousSymptoms = 98;
@@ -290,7 +290,18 @@ public class WorldBankCovid19Sim extends SimState {
 		human_infections = new ArrayList <Disease> ();
 		other_infections = new ArrayList <Disease> ();
 		// load in the infections in humans
-		loadInfectionsInHumans.seed_infections_in_humans(this);
+		for (DISEASE d: DISEASE.values()) {
+			// filter out the unneeded diseases and only schedule this for the ones with cases seeded in
+			if (!this.params.lineList.get(d).isEmpty()) {
+				// create the infectious behaviour frameworks if needed
+				loadInfectionsInHumans.createInfectiousFrameworks(this);
+			
+				loadInfectionsInHumans infectionSeeder = new loadInfectionsInHumans(this, d);
+			 
+				schedule.scheduleOnce(0, infectionSeeder);
+			}
+		}
+//		loadInfectionsInHumans.seed_infections_in_humans(this);
 		// load in infections by prevalence if using
 		if (this.params.prevalenceLineList != null) {
 			loadEndemicConditions.seed_endemic_conditions(this);

@@ -61,6 +61,9 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run the simulation for a tick to load in the infections
+		HelperFunctions.runSimulationForTicks(sim, 1);
+
 		// assume no cases have been loaded in the the person objects
 		boolean choleraLoadedIn = false;
 		// iterate over the population to try and find a cholera infection via their disease set
@@ -150,6 +153,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.ASYMPTOMATIC));
@@ -180,6 +185,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.MILD));
@@ -211,6 +218,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.SEVERE));
@@ -244,6 +253,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.CRITICAL));
@@ -276,6 +287,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.DEAD));
@@ -308,6 +321,8 @@ public class CholeraInHumansTest extends TestWatcherSetup{
 		// create a simulation and start
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_cholera_in_humans.txt");
 		sim.start();
+		// run a step to initilise the infection behaviour
+		sim.schedule.step(sim);
 		int num_days = 7;
 		for (Disease d: sim.human_infections) {
 			d.setBehaviourNode(sim.choleraFramework.setNodeForTesting(CholeraBehaviourNodeInHumans.RECOVERED));

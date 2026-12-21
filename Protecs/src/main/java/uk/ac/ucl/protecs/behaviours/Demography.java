@@ -96,16 +96,20 @@ public class Demography {
 		this.myWorld = myWorld;
 		load_all_cause_mortality_params(myWorld.params.dataDir + myWorld.params.all_cause_mortality_filename);
 		load_all_birthrate_params(myWorld.params.dataDir + myWorld.params.birth_rate_filename);
+		if (!this.myWorld.params.covidPregnancyInteract) {ptb_rr_mild_covid = 1; ptb_rr_severe_vs_mild_moderate_covid = 1;}
 	}
 	
 	public class Aging implements Steppable {
 
 		Person target;
 		int ticksUntilNextBirthday = 365;
+		WorldBankCovid19Sim world;
+
 		
 		public Aging(Person p, WorldBankCovid19Sim myWorld) {
 			this.target = p;
 			this.ticksUntilNextBirthday = myWorld.params.ticks_per_year;
+			this.world = myWorld;
 		}
 		
 		@Override
@@ -184,13 +188,13 @@ public class Demography {
 			case DEATH:{
 				// choose a day to die this year, then schedule this death to take place
 				this.tickToCauseMortality = arg0.random.nextInt(365) * world.params.ticks_per_day;
-				arg0.schedule.scheduleOnce(arg0.schedule.getTime() + this.tickToCauseMortality, this);
+				world.schedule.scheduleOnce(world.schedule.getTime() + this.tickToCauseMortality, this);
 				break;
 			}
 			// ------------------------------------------------------------------------------------------------------------
 			case NO_DEATH:{
 				// reschedule this whole mortality deciding process to begin next year.
-				arg0.schedule.scheduleOnce(arg0.schedule.getTime() + this.ticksUntilNextMortalityCheck, this);
+				world.schedule.scheduleOnce(world.schedule.getTime() + this.ticksUntilNextMortalityCheck, this);
 				break;
 			}
 			// ------------------------------------------------------------------------------------------------------------
@@ -251,8 +255,8 @@ public class Demography {
 			// ------------------------------------------------------------------------------------------------------------
 			case DEATH:{
 				// choose a day to die in the first 27 days of the babies life, the neonatal phase, then schedule this death to take place
-				this.tickToCauseMortality = (int) arg0.schedule.getTime() + arg0.random.nextInt(27) * world.params.ticks_per_day;
-				arg0.schedule.scheduleOnce(arg0.schedule.getTime() + this.tickToCauseMortality, this);
+				this.tickToCauseMortality = (int) world.schedule.getTime() + world.random.nextInt(27) * world.params.ticks_per_day;
+				world.schedule.scheduleOnce(world.schedule.getTime() + this.tickToCauseMortality, this);
 				break;
 			}
 			// ------------------------------------------------------------------------------------------------------------
@@ -290,7 +294,7 @@ public class Demography {
 		@Override
 		public void step(SimState arg0) {
 			
-			determineGivingBirth(arg0, target, initialSetUp);
+			determineGivingBirth(world, target, initialSetUp);
 		}
 		
 		private void postBirthRescheduling(SimState arg0, boolean isAlive) {
@@ -308,7 +312,7 @@ public class Demography {
 				// reset the preterm birth characteristic
 				this.ptb = false;
 				// reschedule the check to occur next year
-				int currentTime = (int) arg0.schedule.getTime();
+				int currentTime = (int) world.schedule.getTime();
 				int currentDay = (int) currentTime / world.params.ticks_per_day;
 				// draw the birth interval randomly using a log-normal distribution
 				double mu = Math.log(delay_between_birth_scheduling_param);
@@ -319,15 +323,15 @@ public class Demography {
 				int days_between_births = (int) months_between_births * 30;
 				// offset by days between births plus one day in case the model randomly generates a near immediate potential birth interval
 				this.ticksUntilNextBirthCheck = (days_between_births + 1 + currentDay) * world.params.ticks_per_day;
-				arg0.schedule.scheduleOnce((days_between_births + 1 + currentDay) * world.params.ticks_per_day, this);
+				world.schedule.scheduleOnce((days_between_births + 1 + currentDay) * world.params.ticks_per_day, this);
 			}
 		}
-		private void determineGivingBirth(SimState myWorld, Person target, Boolean initialSetUp) {
+		private void determineGivingBirth(WorldBankCovid19Sim world, Person target, Boolean initialSetUp) {
 			// We first need to determine if this person will give birth this year. As some people will have become pregnant before the start of the simulation, we will need to
 			// update pregnancy properties when births are scheduled in the first nine months of simulation time
 			boolean isAlive = target.isAlive();
-			int currentTime = (int) myWorld.schedule.getTime();
-			int currentDay = (int) myWorld.schedule.getTime() / world.params.ticks_per_day;
+			int currentTime = (int) world.schedule.getTime();
+			int currentDay = (int) world.schedule.getTime() / world.params.ticks_per_day;
 			
 			
 			// handle the first time this is set up here (we want to start with some people being pregnant, therefore we need to set up the pregnancies that would
@@ -348,12 +352,12 @@ public class Demography {
 					double prob_not_pregnant = Math.pow(1 - myPregnancyLikelihood, 9);
 					double adjustedPregnancyLikelihood = 1 - prob_not_pregnant;
 					BirthSteps nextStep = BirthSteps.NO_PREGNANCY;
-					if (myWorld.random.nextDouble() <= adjustedPregnancyLikelihood) {
+					if (world.random.nextDouble() <= adjustedPregnancyLikelihood) {
 						// this person is pregnant
 						nextStep = BirthSteps.INITIALISED_PREGNANT;
 					}
 					// If they aren't initialised as pregnant do a check again to see if they will be born at some point in the tenth month
-					if ((nextStep != BirthSteps.INITIALISED_PREGNANT) && (myWorld.random.nextDouble() <= myPregnancyLikelihood)) {
+					if ((nextStep != BirthSteps.INITIALISED_PREGNANT) && (world.random.nextDouble() <= myPregnancyLikelihood)) {
 						nextStep = BirthSteps.SCHEDULE_PREGNANCY;
 					}
 					
@@ -365,22 +369,22 @@ public class Demography {
 						// Here we schedule pregnancy for women in the simulation who would be pregnant in the first months
 						target.setPregnant(true);
 						// Some of these will be twins
-						multiplePregnancy = (myWorld.random.nextDouble() < prob_multiple_pregnancy);
+						multiplePregnancy = (world.random.nextDouble() < prob_multiple_pregnancy);
 						this.dueDate = determine_pregnancy_duration_in_days(this);
 
 						this.tickToCauseBirth = (this.dueDate + currentDay) * world.params.ticks_per_day;
 //						System.out.println("First nine months scheduled to give birth on " + (currentDay + dayToCauseBirth));
 						// schedule this to rerun on the birth date
-						myWorld.schedule.scheduleOnce(this.tickToCauseBirth, this);	
+						world.schedule.scheduleOnce(this.tickToCauseBirth, this);	
 						break;
 						
 					}
 					// ------------------------------------------------------------------------------------------------------------
 					case SCHEDULE_PREGNANCY:{
 						// schedule day for the pregnancy
-						this.dayConceived = myWorld.random.nextInt(30);
+						this.dayConceived = world.random.nextInt(30);
 						// determine in this pregnancy will be twins (assume only twins)
-						multiplePregnancy = (myWorld.random.nextDouble() < prob_multiple_pregnancy);
+						multiplePregnancy = (world.random.nextDouble() < prob_multiple_pregnancy);
 						// check if prior pregnancy has occurred and if it is too short of a duration
 						shortBirthInterval = (currentDay + this.dayConceived - target.getDateGaveBirth() < 24 * 30);
 
@@ -389,13 +393,13 @@ public class Demography {
 //						System.out.println("Starting pregnancy on " + (currentDay + dayToCausePregnancy));
 
 						// schedule this event again on the day to cause pregnancy
-						myWorld.schedule.scheduleOnce(currentTime + this.ticksToUpdatePregnancy, this);
+						world.schedule.scheduleOnce(currentTime + this.ticksToUpdatePregnancy, this);
 						break;
 					}
 					// ------------------------------------------------------------------------------------------------------------
 					case NO_PREGNANCY:{
 						// schedule a check for birth next month
-						myWorld.schedule.scheduleOnce(myWorld.schedule.getTime() + this.ticksUntilNextBirthCheck, this);
+						world.schedule.scheduleOnce(world.schedule.getTime() + this.ticksUntilNextBirthCheck, this);
 						this.ticksUntilNextBirthCheck += world.params.ticks_per_month;
 						break;
 						}
@@ -414,7 +418,7 @@ public class Demography {
 				double myPregnancyLikelihood = world.params.getLikelihoodByAge(
 						prob_birth_by_age, birth_age_params, target.getAge());
 				BirthSteps nextStep = BirthSteps.NO_PREGNANCY;
-				if (myWorld.random.nextDouble() <= myPregnancyLikelihood) {
+				if (world.random.nextDouble() <= myPregnancyLikelihood) {
 					nextStep = BirthSteps.SCHEDULE_PREGNANCY;
 				}
 				if (this.ticksToUpdatePregnancy < Integer.MAX_VALUE) {
@@ -428,14 +432,14 @@ public class Demography {
 				switch (nextStep) {
 					case BIRTH:{
 						// create a birth
-						createBirth(myWorld, target.isAlive(), this.ptb, this.gestationalAge);
+						createBirth(world, target.isAlive(), this.ptb, this.gestationalAge);
 						// store this as a previous birth date
 						target.addBirthDate(currentDay);
 						// if they have twins, track it here
 						if (this.multiplePregnancy) {
-							createBirth(myWorld, target.isAlive(), this.ptb, this.gestationalAge);
+							createBirth(world, target.isAlive(), this.ptb, this.gestationalAge);
 						}
-						postBirthRescheduling(myWorld, target.isAlive());
+						postBirthRescheduling(world, target.isAlive());
 						break;
 					}
 					
@@ -445,15 +449,15 @@ public class Demography {
 						this.dueDate = this.dayConceived + determine_pregnancy_duration_in_days(this);
 						this.tickToCauseBirth = this.dueDate * world.params.ticks_per_day;
 						// schedule this to rerun on the birth date
-						myWorld.schedule.scheduleOnce(this.tickToCauseBirth, this);	
+						world.schedule.scheduleOnce(this.tickToCauseBirth, this);	
 						break;
 					
 					}
 					// ------------------------------------------------------------------------------------------------------------
 					case SCHEDULE_PREGNANCY:{
 						// schedule day for the pregnancy
-						this.dayConceived = currentDay + myWorld.random.nextInt(30);
-						multiplePregnancy = (myWorld.random.nextDouble() < prob_multiple_pregnancy);
+						this.dayConceived = currentDay + world.random.nextInt(30);
+						multiplePregnancy = (world.random.nextDouble() < prob_multiple_pregnancy);
 						if (target.getDateGaveBirth() > 0) {
 							// if this person has given birth before, see if it's a short birth interval
 							shortBirthInterval = (this.dayConceived - target.getDateGaveBirth() < 24 * 30);
@@ -463,14 +467,14 @@ public class Demography {
 //						System.out.println("Starting pregnancy on " + (currentDay + dayToCausePregnancy));
 
 						// schedule this event again on the day to cause pregnancy
-						myWorld.schedule.scheduleOnce(this.ticksToUpdatePregnancy, this);
+						world.schedule.scheduleOnce(this.ticksToUpdatePregnancy, this);
 						break;
 								
 					}
 					// ------------------------------------------------------------------------------------------------------------
 					case NO_PREGNANCY:{
 						// schedule a check for birth next month
-						myWorld.schedule.scheduleOnce(this.ticksUntilNextBirthCheck, this);
+						world.schedule.scheduleOnce(this.ticksUntilNextBirthCheck, this);
 						this.ticksUntilNextBirthCheck += world.params.ticks_per_month;
 						break;
 						}
@@ -482,9 +486,9 @@ public class Demography {
 			}
 		}
 		
-		private void createBirth(SimState arg0, boolean isAlive, boolean isPreTerm, double gestationalAge) {
+		private void createBirth(WorldBankCovid19Sim world, boolean isAlive, boolean isPreTerm, double gestationalAge) {
 			if (isAlive) {
-				int time = (int) (arg0.schedule.getTime() / world.params.ticks_per_day);
+				int time = (int) (world.schedule.getTime() / world.params.ticks_per_day);
 //				System.out.println(target.getID() + " giving birth on " + (time));
 
 				target.gaveBirth(time);
@@ -535,6 +539,8 @@ public class Demography {
 					world.schedule.scheduleOnce(neonatalcheck);
 				}
 				baby.setMotherID(target.getID());
+				// schedule the agent to run at the beginning of the simulation
+				world.schedule.scheduleOnce(world.schedule.getTime() + 1, world.param_schedule_movement, baby);
 			}
 		// reset if they are pregnant or not
 		target.setPregnant(false);

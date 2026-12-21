@@ -270,7 +270,7 @@ public class Person extends Host {
 		
 		else if(immobilised) return; // do not move while the Person is immobilised!
 		
-		double time = world.schedule.getTime(); // find the current time
+		double time = myWorld.schedule.getTime(); // find the current time
 		double myDelta = this.currentActivityNode.next(this, time);
 		
 		if(myDelta >= 0)

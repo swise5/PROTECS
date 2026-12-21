@@ -65,7 +65,8 @@ public class CoronavirusDiseaseProgressionFramework extends DiseaseProgressionBe
 	
 	public CoronavirusDiseaseProgressionFramework(WorldBankCovid19Sim myWorld){
 		super(myWorld);
-		
+		if (!this.myWorld.params.covidPregnancyInteract) {covid_pregnancy_rr_critical = 1;}
+
 		// the default status
 		this.susceptibleNode = new BehaviourNode(){
 			
@@ -470,6 +471,7 @@ public class CoronavirusDiseaseProgressionFramework extends DiseaseProgressionBe
 					
 					// ======== pregnancy and covid interaction check here, the first time this is run, increase risk of ptb with covid infection ======
 					if (((Person) i.getHost()).isPregnant()) {
+						System.out.println("");
 						// in testing, sometimes the pregnancy property is switched on without the full birth model being used, wrap this in a try/catch
 						try {
 							Births birthTracker = ((Person) i.getHost()).getBirthTracker();

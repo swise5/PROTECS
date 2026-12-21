@@ -28,7 +28,7 @@ public class CoronavirusSpuriousSymptom extends Disease{
 	public void step(SimState arg0) {
 		double time = myWorld.schedule.getTime(); // find the current time
 		double myDelta = this.currentBehaviourNode.next(this, time);
-		arg0.schedule.scheduleOnce(time + myDelta, myWorld.param_schedule_infecting, this);
+		myWorld.schedule.scheduleOnce(time + myDelta, myWorld.param_schedule_infecting, this);
 	}
 	// =============================================== Disease 'behaviours'================================================================================
 	@Override

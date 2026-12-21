@@ -46,6 +46,7 @@ public class CovidTestingTest extends TestWatcherSetup{
 		// set up the simulation
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_covid_testing.txt");
 		sim.start();
+		sim.schedule.step(sim);
 		int numDays = 1;
 		HelperFunctions.SetFractionObjectsWithCertainBehaviourNode(0.5, sim, sim.covidInfectiousFramework.setNodeForTesting(CoronavirusBehaviourNodeTitle.MILD),
 				NodeOption.CoronavirusInfectiousBehaviour);

@@ -596,7 +596,7 @@ public class CoronavirusInfectiousBehaviourTest extends TestWatcherSetup{
 		sim.covidInfectiousFramework.setCovid_infectious_beta(10);
 		// Make sure that people exposed don't revert back to being susceptible
 		HelperFunctions.StopRecoveryHappening(sim);
-		int numDays = 10;
+		int numDays = 9;
 		// Run the simulation for 10 days, we've set the infections to start their behaviours at 10 days
 		HelperFunctions.runSimulation(sim, numDays);
 

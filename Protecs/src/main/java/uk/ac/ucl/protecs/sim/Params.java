@@ -137,6 +137,8 @@ public class Params {
 	public String communityLocationFilename = null;
 	public String loggingAgeBoundaryFilename = null;
 	
+	public boolean covidPregnancyInteract = true;
+	
 	// time
 	public static int hours_per_tick = 4; // the number of hours each tick represents
 	public static int ticks_per_day = 24 / hours_per_tick;
@@ -233,7 +235,7 @@ public class Params {
 		if (!(population_BMI_filename == null)) {
 			load_BMI_prevalence(dataDir + population_BMI_filename);
 		}
-		
+
 	}
 	//
 	// DATA IMPORT UTILITIES

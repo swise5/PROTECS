@@ -201,6 +201,7 @@ public class PregnancyTest extends TestWatcherSetup{
 		int initial_n_people = sim.agents.size();
 		// Run sim with no twins being born
 		sim.demographyFramework.setProb_multiple_pregnancy(0);
+		sim.demographyFramework.setPtb_base_rate(0);
 		int numDays = 9 * 30; 		
 		HelperFunctions.runSimulation(sim, numDays);
 		int no_twins_n_people = sim.agents.size();
@@ -214,10 +215,11 @@ public class PregnancyTest extends TestWatcherSetup{
 		HelperFunctions.setParameterListsToValue(sim_w_twins, sim_w_twins.demographyFramework.getProb_birth_by_age(), 0.1);
 		// turn off neonatal mortality and deaths
 		HelperFunctions.turnOffBirthsOrDeaths(sim_w_twins, birthsOrDeaths.deaths);
+		sim_w_twins.demographyFramework.setPtb_base_rate(0);
 
 		sim_w_twins.demographyFramework.turnOffNeonatalMortality();
 		// Run sim with every birth being a twin
-		sim_w_twins.demographyFramework.setProb_multiple_pregnancy(1);
+		sim_w_twins.demographyFramework.setProb_multiple_pregnancy(1.1);
 		HelperFunctions.runSimulation(sim_w_twins, numDays);
 
 		// calculate the new number of babies
@@ -699,8 +701,10 @@ public class PregnancyTest extends TestWatcherSetup{
 	public void testCOVIDIncreasesPTB() {
 		int seed = (int) this.seed;		
 		// set up the simulation
-		WorldBankCovid19Sim sim_with_covid = HelperFunctions.CreateDummySimWithSeed(1458231917, PARAMS_DIR + "params_demography_with_covid.txt");
+		WorldBankCovid19Sim sim_with_covid = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_demography_with_covid.txt");
 		sim_with_covid.start();
+		// step the simulation to load in the covid cases
+		sim_with_covid.schedule.step(sim_with_covid);
 		// turn off deaths
 		HelperFunctions.turnOffBirthsOrDeaths(sim_with_covid, birthsOrDeaths.deaths);
 		// Increase the birth rate to ensure births take place
@@ -721,8 +725,10 @@ public class PregnancyTest extends TestWatcherSetup{
 			if (p.isBornPreTerm()) number_of_ptb_with_covid++;
 		}
 		// set up the simulation
-		WorldBankCovid19Sim sim_without_covid = HelperFunctions.CreateDummySimWithSeed(1458231917, PARAMS_DIR + "params_demography_with_covid.txt");
+		WorldBankCovid19Sim sim_without_covid = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_demography_with_covid.txt");
 		sim_without_covid.start();
+		// step the simulation to load in the covid cases
+		sim_without_covid.schedule.step(sim_without_covid);
 		// turn off deaths
 		HelperFunctions.turnOffBirthsOrDeaths(sim_without_covid, birthsOrDeaths.deaths);
 		// Increase the birth rate to ensure births take place
@@ -751,22 +757,18 @@ public class PregnancyTest extends TestWatcherSetup{
 		// set up the simulation
 		WorldBankCovid19Sim sim_with_only_mild_covid = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_demography_with_covid.txt");
 		sim_with_only_mild_covid.start();
+		// Increase the birth rate to ensure births take place
+		HelperFunctions.setParameterListsToValue(sim_with_only_mild_covid, sim_with_only_mild_covid.demographyFramework.getProb_birth_by_age(), 1);
+				
+		// step the simulation to load in the covid cases
+		sim_with_only_mild_covid.schedule.step(sim_with_only_mild_covid);
 		// stop disease progression at mild so that no cases can progress to severe
 		HelperFunctions.HaltDiseaseProgressionAtStage(sim_with_only_mild_covid, CoronavirusBehaviourNodeTitle.MILD);
 		// turn off deaths
 		HelperFunctions.turnOffBirthsOrDeaths(sim_with_only_mild_covid, birthsOrDeaths.deaths);
-		// Increase the birth rate to ensure births take place
-		HelperFunctions.setParameterListsToValue(sim_with_only_mild_covid, sim_with_only_mild_covid.demographyFramework.getProb_birth_by_age(), 1);
 		// make everyone have a covid infection
 		HelperFunctions.SetFractionObjectsWithCertainBehaviourNode(1.0, sim_with_only_mild_covid, sim_with_only_mild_covid.covidInfectiousFramework.setNodeForTesting(CoronavirusBehaviourNodeTitle.MILD), 
 				NodeOption.CoronavirusInfectiousBehaviour);		
-		// make sure recovery doesn't happen 		
-		HelperFunctions.StopRecoveryHappening(sim_with_only_mild_covid);
-
-		// slightly increase the RR of covid related risk factors
-		sim_with_only_mild_covid.demographyFramework.setPtb_rr_mild_covid(2);
-		sim_with_only_mild_covid.demographyFramework.setPtb_rr_severe_vs_mild_moderate_covid(5);
-	
 		// Set up a duration to run the simulation
 		int numDays = 400;		
 		// Run the simulation to count the number of preterm births
@@ -779,18 +781,18 @@ public class PregnancyTest extends TestWatcherSetup{
 		// set up the simulation
 		WorldBankCovid19Sim sim_with_all_covid = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_demography_with_covid.txt");
 		sim_with_all_covid.start();
-		// turn off deaths
-		HelperFunctions.turnOffBirthsOrDeaths(sim_with_all_covid, birthsOrDeaths.deaths);
 		// Increase the birth rate to ensure births take place
 		HelperFunctions.setParameterListsToValue(sim_with_all_covid, sim_with_all_covid.demographyFramework.getProb_birth_by_age(), 1);
+				
+		// step the simulation to load in the covid cases
+		sim_with_all_covid.schedule.step(sim_with_all_covid);
+		// stop disease progression at mild so that no cases can progress to severe
+		HelperFunctions.HaltDiseaseProgressionAtStage(sim_with_all_covid, CoronavirusBehaviourNodeTitle.SEVERE);
+		// turn off deaths
+		HelperFunctions.turnOffBirthsOrDeaths(sim_with_all_covid, birthsOrDeaths.deaths);
 		// make everyone have recovered from covid, so that no further interaction with covid will take place
 		HelperFunctions.SetFractionObjectsWithCertainBehaviourNode(1.0, sim_with_all_covid, sim_with_all_covid.covidInfectiousFramework.setNodeForTesting(CoronavirusBehaviourNodeTitle.MILD),
 						NodeOption.CoronavirusInfectiousBehaviour);		// Set up a duration to run the simulation
-		// make sure recovery doesn't happen 		
-		HelperFunctions.StopRecoveryHappening(sim_with_all_covid);
-		// slightly increase the RR of covid related risk factors
-		sim_with_all_covid.demographyFramework.setPtb_rr_mild_covid(2);
-		sim_with_all_covid.demographyFramework.setPtb_rr_severe_vs_mild_moderate_covid(5);
 		
 		HelperFunctions.runSimulation(sim_with_all_covid, numDays);
 		int number_of_ptb_with_all_covid = 0;

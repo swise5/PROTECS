@@ -147,6 +147,8 @@ public class DummyDiseaseTest extends TestWatcherSetup{
 		// set up the simulation
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_dummy_disease.txt");		
 		sim.start();
+		// step the simulation to get infection
+		sim.schedule.step(sim);
 		// turn off the rate of dummy NCD acquisition
 		sim.dummyNCDFramework.setDummy_ncd_base_rate(0.0);
 		// turn off deaths to only focus on births.
@@ -259,6 +261,8 @@ public class DummyDiseaseTest extends TestWatcherSetup{
 		// set up the simulation
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_dummy_disease.txt");		
 		sim.start();
+		// step the simulation to initialise the seeded in ncds
+		sim.schedule.step(sim);
 
 		// equalise the number of over and under 50s in the simulation
 		int initial_number_over_50 = 0;
@@ -372,6 +376,8 @@ public class DummyDiseaseTest extends TestWatcherSetup{
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_dummy_disease.txt");
 		sim.params.prob_interact_with_water = 0;
 		sim.start();
+		// step the simulation to get infections into people
+		sim.schedule.step(sim);
 		int number_of_initial_infections_in_people = 0;
 
 		for (Person p: sim.agents) {

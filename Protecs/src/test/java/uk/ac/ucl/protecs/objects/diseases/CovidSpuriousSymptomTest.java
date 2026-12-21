@@ -48,6 +48,8 @@ public class CovidSpuriousSymptomTest extends TestWatcherSetup{
 
 		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_covid_testing.txt");
 		sim.start();
+		// run a step to initialise the infections
+		sim.schedule.step(sim);
 		int numDays = 8;
 		// Give the population mild Covid and spurious symptoms to see if those with mild covid have their spurious symptoms resolved 
 		HelperFunctions.SetFractionObjectsWithCertainBehaviourNode(1.0, sim, sim.covidInfectiousFramework.setNodeForTesting(CoronavirusBehaviourNodeTitle.MILD),
@@ -121,7 +123,10 @@ public class CovidSpuriousSymptomTest extends TestWatcherSetup{
 	public void CheckCovidSpuriousSymptomAndTestingEligibilityPropertiesAreBeingSetWhenCreated() {
 		int seed = (int) this.seed;		
 
-		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_covid_testing.txt");		sim.start();
+		WorldBankCovid19Sim sim = HelperFunctions.CreateDummySimWithSeed(seed, PARAMS_DIR + "params_covid_testing.txt");		
+		sim.start();
+		// run a step to initialise the infections
+		sim.schedule.step(sim);
 		int numDays = 7;	
 		// Remove the development of new symptoms
 		HelperFunctions.StopCovidFromSpreading(sim);

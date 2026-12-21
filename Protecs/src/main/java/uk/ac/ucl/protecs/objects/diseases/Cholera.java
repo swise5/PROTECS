@@ -26,6 +26,7 @@ public class Cholera extends Disease{
 	public double time_abnc_in_water = Double.MAX_VALUE;
 	public double time_clean_in_water = Double.MAX_VALUE;
 	
+	WorldBankCovid19Sim world;
 	
 	
 	public Cholera(Host myHost, Host mySource, BehaviourNode initNode, WorldBankCovid19Sim sim){
@@ -39,7 +40,7 @@ public class Cholera extends Disease{
 		source = mySource;
 		
 		host.addDisease(this);
-					
+		world = sim;	
 		// store the time when it is infected!
 		time_infected = time;		
 		infectedAtLocation = myHost.getLocation();
@@ -56,9 +57,9 @@ public class Cholera extends Disease{
 
 	@Override
 	public void step(SimState world) {
-		double time = world.schedule.getTime(); // find the current time
+		double time = myWorld.schedule.getTime(); // find the current time
 		double myDelta = this.currentBehaviourNode.next(this, time);
-		world.schedule.scheduleOnce(time + myDelta, myWorld.param_schedule_infecting, this);
+		myWorld.schedule.scheduleOnce(time + myDelta, myWorld.param_schedule_infecting, this);
 	}
 
 	@Override
