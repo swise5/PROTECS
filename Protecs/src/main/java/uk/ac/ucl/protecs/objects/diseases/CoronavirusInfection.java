@@ -117,8 +117,11 @@ public class CoronavirusInfection extends Disease {
 						// create or reactivate the infection
 						((Person) this.getHost()).addCommunityContact();
 						if(!otherPerson.getDiseaseSet().containsKey(DISEASE.COVID.key)){
-							otherPerson.getDiseaseSet().put(DISEASE.COVID.key, new CoronavirusInfection(otherPerson, (Person) this.getHost(), myWorld.covidInfectiousFramework.getEntryPoint(), myWorld));
-							myWorld.schedule.scheduleOnce(otherPerson.getDiseaseSet().get(DISEASE.COVID.key), myWorld.param_schedule_infecting);
+							CoronavirusInfection inf = new CoronavirusInfection(otherPerson, (Person) this.getHost(), myWorld.covidInfectiousFramework.getEntryPoint(), myWorld);
+							inf.setInfectionActive(true);
+							inf.setDiseaseStage(DISEASESTAGE.NA);
+							otherPerson.getDiseaseSet().put(DISEASE.COVID.key, inf);
+							myWorld.schedule.scheduleOnce(inf, myWorld.param_schedule_infecting);
 						}
 //						else if (otherPerson.getDiseaseSet().get(DISEASE.COVID.key).getBehaviourName().equals(CoronavirusBehaviourNodeTitle.SUSCEPTIBLE.key)) {
 //							otherPerson.getDiseaseSet().get(DISEASE.COVID.key).setBehaviourNode(myWorld.infectiousFramework.getEntryPoint());
@@ -213,8 +216,11 @@ public class CoronavirusInfection extends Disease {
 //							}
 							((Person) this.getHost()).addCommunityContact();
 							if(!otherPerson.getDiseaseSet().containsKey(DISEASE.COVID.key)){
-								otherPerson.getDiseaseSet().put(DISEASE.COVID.key, new CoronavirusInfection(otherPerson, (Person) this.getHost(), myWorld.covidInfectiousFramework.getEntryPoint(), myWorld));
-								myWorld.schedule.scheduleOnce(otherPerson.getDiseaseSet().get(DISEASE.COVID.key), myWorld.param_schedule_infecting);
+								CoronavirusInfection inf = new CoronavirusInfection(otherPerson, (Person) this.getHost(), myWorld.covidInfectiousFramework.getEntryPoint(), myWorld);
+								inf.setInfectionActive(true);
+								inf.setDiseaseStage(DISEASESTAGE.NA);
+								otherPerson.getDiseaseSet().put(DISEASE.COVID.key, inf);
+								myWorld.schedule.scheduleOnce(inf, myWorld.param_schedule_infecting);
 							}
 //							else if (otherPerson.getDiseaseSet().get(DISEASE.COVID.key).getBehaviourName().equals(CoronavirusBehaviourNodeTitle.SUSCEPTIBLE.key)) {
 //								otherPerson.getDiseaseSet().get(DISEASE.COVID.key).setBehaviourNode(myWorld.infectiousFramework.getEntryPoint());

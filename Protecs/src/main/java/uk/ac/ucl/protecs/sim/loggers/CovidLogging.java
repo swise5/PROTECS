@@ -83,10 +83,9 @@ public class CovidLogging {
 				
 			@Override
 			public void step(SimState arg0) {
-				WorldBankCovid19Sim myWorld = (WorldBankCovid19Sim) arg0;
 					
 				//	create a list of admin zones names to iterate over for our logging
-				List <String> adminZoneList = myWorld.params.adminZoneNames;
+				List <String> adminZoneList = world.params.adminZoneNames;
 							
 				// create list to store the counts of each category of interest. The number of cases, the cumulative number of cases, 
 				// the number of cases by type, the number of recoveries, the number of deaths etc... 

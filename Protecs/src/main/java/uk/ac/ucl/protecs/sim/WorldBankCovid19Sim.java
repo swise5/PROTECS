@@ -540,7 +540,7 @@ public class WorldBankCovid19Sim extends SimState {
 	public static void main(String [] args){
 		
 		// default settings in the absence of commands!
-		int numDays = 70; // by default, one week 
+		int numDays = 360; // by default, one week 
 		double myBeta = .3;
 		long seed = 12345;
 		String outputFilename = "dailyReport_" + myBeta + "_" + numDays + "_" + seed;
